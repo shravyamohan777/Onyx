@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONYX | Security Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">O</span>
+            <div>
+                <h1>ONYX</h1>
+                <p>SOFTWARE SECURITY INTELLIGENCE</p>
+            </div>
+        </div>
+
+       <div>
+
+    <a href="/history" class="history-link">Scan History</a>
+    <a href="{{ url_for('dependencies') }}" class="history-link">Dependencies</a>
+</div>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <div>
+                <p class="eyebrow">SECURITY OVERVIEW</p>
+                <h2>Dependency Risk Analysis</h2>
+                <p class="subtitle">
+                    Identify vulnerabilities, understand risk
+                    and prioritise remediation.
+                </p>
+            </div>
+        </section>
+
+        <section class="scan-section">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="flash {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <h3>Scan a project</h3>
+
+            <form action="/scan" method="POST">
+                <input
+                    type="text"
+                    name="project_path"
+                    placeholder="Enter local project folder path"
+                    required
+                >
+
+                <button type="submit">Run Security Scan</button>
+            </form>
+        </section>
+
+        <section class="summary">
+
+            <div class="stat-card">
+                <p>Total Findings</p>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="stat-card critical">
+                <p>Critical</p>
+                <h2>{{ critical }}</h2>
+            </div>
+
+            <div class="stat-card high">
+                <p>High</p>
+                <h2>{{ high }}</h2>
+            </div>
+
+            <div class="stat-card medium">
+                <p>Medium</p>
+                <h2>{{ medium }}</h2>
+            </div>
+
+            <div class="stat-card low">
+                <p>Low</p>
+                <h2>{{ low }}</h2>
+            </div>
+
+        </section>
+
+        <section class="chart-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">RISK BREAKDOWN</p>
+                    <h3>Vulnerability Distribution</h3>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="riskChart"></canvas>
+            </div>
+
+        </section>
+
+        <section class="findings-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DETAILED ANALYSIS</p>
+                    <h3>Vulnerability Findings</h3>
+                </div>
+
+                <span class="count">{{ total }} findings</span>
+            </div>
+
+            <a href="/download-report" class="download-btn">
+                Download CSV Report
+            </a>
+
+            <div class="filter-section">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search package or vulnerability..."
+                >
+
+                <select id="severityFilter">
+                    <option value="all">All Severities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="high">Highest Risk First</option>
+                    <option value="low">Lowest Risk First</option>
+                </select>
+
+                <button type="button" onclick="resetFilters()">
+                    Reset
+                </button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Vulnerability</th>
+                            <th>Version</th>
+                            <th>Severity</th>
+                            <th>CVSS</th>
+                            <th>EPSS</th>
+                            <th>Risk Score</th>
+                            <th>Fix Available</th>
+                            <th>Recommendation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for finding in findings %}
+
+                        <tr>
+                            <td>{{ finding.package }}</td>
+
+                            <td>
+                                <a
+                                    href="https://osv.dev/vulnerability/{{ finding.vulnerability_id }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="vuln-link"
+                                >
+                                    {{ finding.vulnerability_id }}
+                                </a>
+                            </td>
+
+                            <td>{{ finding.installed_version }}</td>
+
+                            <td>
+                                <span class="severity {{ finding.severity|lower }}">
+                                    {{ finding.severity }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ "%.1f"|format(finding.cvss_score) if finding.cvss_score is not none else "N/A" }}
+                            </td>
+
+                            <td>
+                                {{ "%.1f%%"|format(finding.epss_probability * 100) if finding.epss_probability is not none else "N/A" }}
+                            </td>
+
+                            <td>{{ finding.risk_score }}/100</td>
+
+                            <td>
+                                {% if finding.fix_available %}
+                                    <span class="fix-yes">Available</span>
+                                {% else %}
+                                    <span class="fix-no">Not Available</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ finding.recommendation }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9">No vulnerability findings available.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+        <footer>
+            ONYX · Software Bill of Materials & Vulnerability Analysis
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        const searchInput = document.getElementById("searchInput");
+        const severityFilter = document.getElementById("severityFilter");
+        const sortFilter = document.getElementById("sortFilter");
+
+        function filterFindings() {
+
+            const searchValue = searchInput.value.toLowerCase();
+            const severityValue = severityFilter.value;
+            const sortValue = sortFilter.value;
+
+            const tbody = document.querySelector("tbody");
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+
+            const validRows = rows.filter(row =>
+                row.querySelector(".severity")
+            );
+
+            validRows.sort((a, b) => {
+
+                const scoreA = parseFloat(a.cells[6].innerText);
+                const scoreB = parseFloat(b.cells[6].innerText);
+
+                return sortValue === "high"
+                    ? scoreB - scoreA
+                    : scoreA - scoreB;
+            });
+
+            validRows.forEach(row => tbody.appendChild(row));
+
+            validRows.forEach(row => {
+
+                const rowText = row.innerText.toLowerCase();
+
+                const severity = row
+                    .querySelector(".severity")
+                    .innerText.toLowerCase();
+
+                const matchesSearch = rowText.includes(searchValue);
+
+                const matchesSeverity =
+                    severityValue === "all" || severity === severityValue;
+
+                row.style.display =
+                    matchesSearch && matchesSeverity ? "" : "none";
+            });
+        }
+
+        function resetFilters() {
+
+            searchInput.value = "";
+            severityFilter.value = "all";
+            sortFilter.value = "high";
+
+            filterFindings();
+        }
+
+        searchInput.addEventListener("input", filterFindings);
+        severityFilter.addEventListener("change", filterFindings);
+        sortFilter.addEventListener("change", filterFindings);
+
+        filterFindings();
+
+        const chartCanvas = document.getElementById("riskChart");
+
+        new Chart(chartCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Critical", "High", "Medium", "Low"],
+
+                datasets: [{
+                    data: [
+                        {{ critical }},
+                        {{ high }},
+                        {{ medium }},
+                        {{ low }}
+                    ],
+
+                    backgroundColor: [
+                        "#ff6666",
+                        "#f39b62",
+                        "#e4c36d",
+                        "#75b8db"
+                    ],
+
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#e5eee8",
+                            padding: 20,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ONYX | Scan History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <div class="brand">
+            <span class="brand-mark">O</span>
+
+            <div>
+                <h1>ONYX</h1>
+                <p>SOFTWARE SECURITY INTELLIGENCE</p>
+            </div>
+        </div>
+
+        <a href="/" class="download-btn">Back to Dashboard</a>
+
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <p class="eyebrow">SCAN MANAGEMENT</p>
+            <h2>Scan History</h2>
+
+            <p class="subtitle">
+                Review previously completed security scans.
+            </p>
+        </section>
+
+        <section class="findings-section">
+
+            <div class="section-heading">
+                <h3>Previous Scans</h3>
+                <span class="count">
+                    {{ history|length }} scans
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Date</th>
+                            <th>Total Findings</th>
+                            <th>Critical</th>
+                            <th>High</th>
+                            <th>Medium</th>
+                            <th>Low</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for scan in history %}
+
+                        <tr>
+                            <td>{{ scan.project }}</td>
+                            <td>{{ scan.date }}</td>
+                            <td>{{ scan.total }}</td>
+                            <td>{{ scan.counts.Critical }}</td>
+                            <td>{{ scan.counts.High }}</td>
+                            <td>{{ scan.counts.Medium }}</td>
+                            <td>{{ scan.counts.Low }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">
+                                No previous scans available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

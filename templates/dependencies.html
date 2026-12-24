@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONYX | Dependency Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">O</span>
+            <span>ONYX</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-intro">
+            <h1>Dependency Analysis</h1>
+            <p>
+                Understand the direct and transitive dependencies
+                present in your scanned software project.
+            </p>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Packages</h3>
+                <p>{{ data.total_packages }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Direct Dependencies</h3>
+                <p>{{ data.direct_dependencies }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Transitive Dependencies</h3>
+                <p>{{ data.transitive_dependencies }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Unclassified</h3>
+                <p>{{ data.unclassified_dependencies }}</p>
+            </div>
+
+        </section>
+
+        <section class="findings-section">
+
+            <h2>Dependency Inventory</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Version</th>
+                            <th>Dependency Type</th>
+                            <th>Package URL</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in data.dependencies %}
+                        <tr>
+                            <td>{{ item.package }}</td>
+                            <td>{{ item.version }}</td>
+                            <td>{{ item.dependency_type }}</td>
+                            <td>{{ item.purl }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">
+                                No dependency data available.
+                                Run a scan first.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
