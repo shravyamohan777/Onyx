@@ -139,3 +139,24 @@ http://127.0.0.1:5000
 ## Disclaimer
 
 ONYX is an educational cybersecurity project intended for local software supply-chain security analysis. Its findings should be reviewed and validated before being used for production security decisions.
+## Screenshots
+
+### Main Dashboard
+The ONYX dashboard provides an overview of detected vulnerabilities and their severity distribution.
+
+![ONYX Dashboard](screenshots/dashboard.png)
+
+### Vulnerability Findings
+Detailed vulnerability analysis with CVSS, EPSS, custom risk scores, fix availability and remediation recommendations.
+
+![Vulnerability Findings](screenshots/findings.png)
+
+### Dependency Analysis
+Displays direct, transitive and unclassified dependencies identified during the scan.
+
+![Dependency Analysis](screenshots/dependencies.png)
+
+### Scan History
+Maintains a record of previous security scans and their results.
+
+![Scan History](screenshots/history.png)
